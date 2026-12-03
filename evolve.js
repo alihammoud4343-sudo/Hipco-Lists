@@ -6,15 +6,27 @@
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
   function deb(f,t){var h;return function(){clearTimeout(h);h=setTimeout(f,t)}}
 
-  /* ---- floating paper sheets (header + home) ---- */
-  function sheets(host,cls,n){
-    if(!host||host.querySelector('.'+cls))return;
-    var d=document.createElement('div');d.className=cls;d.setAttribute('aria-hidden','true');
-    for(var i=0;i<n;i++)d.appendChild(document.createElement('i'));
-    host.insertBefore(d,host.firstChild);
+  /* ---- flowing contour lines (header), spinning paper reel (home), cursor spotlight ---- */
+  function wavePaths(seed){
+    var d=[];for(var k=0;k<5;k++){var y=40+k*11,p='M0 '+y;
+      for(var x=0;x<=1200;x+=100){p+=' Q '+(x+50)+' '+(y+(((x/100+k+seed)%2)?-14:14))+' '+(x+100)+' '+y}
+      d.push('<path d="'+p+'"/>')}
+    return d.join('')}
+  function waves(host){
+    if(!host||host.querySelector('.ev-waves'))return;
+    var w=document.createElement('div');w.className='ev-waves';w.setAttribute('aria-hidden','true');
+    w.innerHTML='<svg viewBox="0 0 1200 100" preserveAspectRatio="none">'+wavePaths(0)+'</svg><svg viewBox="0 0 1200 100" preserveAspectRatio="none">'+wavePaths(1)+'</svg>';
+    host.insertBefore(w,host.firstChild);
+    var sp=document.createElement('div');sp.className='ev-spot';host.insertBefore(sp,host.firstChild);
+    host.addEventListener('pointermove',function(e){var r=host.getBoundingClientRect();host.style.setProperty('--mx',(e.clientX-r.left)+'px');host.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
   }
-  sheets($('.hero'),'ev-sheets',5);
-  sheets($('#homeScreen'),'ev-homesheets',6);
+  function reel(host){
+    if(!host||host.querySelector('.ev-reel'))return;
+    var r=document.createElement('div');r.className='ev-reel';r.setAttribute('aria-hidden','true');
+    var c='';for(var i=1;i<=14;i++)c+='<circle cx="500" cy="500" r="'+(i*34+20)+'"'+(i%4===0?' class="d"':'')+'/>';
+    r.innerHTML='<svg viewBox="0 0 1000 1000">'+c+'</svg>';host.insertBefore(r,host.firstChild);
+  }
+  waves($('.hero'));reel($('#homeScreen'));
 
   /* ---- touch ripple on home cards ---- */
   document.addEventListener('pointerdown',function(e){
