@@ -97,4 +97,21 @@ footer .ev-item::before{content:"";width:5px;height:5px;border-radius:50%;backgr
   .ev-sum{justify-content:center}
   #bellBanner{left:auto!important;right:28px!important;top:84px!important;width:380px!important;margin:0!important}
 }
+
+@media (min-width:900px){
+  .hero-top{position:relative;justify-content:center!important}
+  .hero-logo{height:54px!important;width:auto!important}
+  .hero-actions{position:absolute;right:0;top:0}
+  .hero-title{margin-top:-4px}
+  .hero-meta{flex-direction:column!important;align-items:center!important;gap:12px!important;text-align:center}
+  .hero-meta .sig{align-items:center!important}
+  .hero-meta .sig .co{align-self:center!important}
+  .hero-meta .updated{text-align:center!important}
+  .kpi{align-items:center;text-align:center}
+  .kpi .k{justify-content:center;text-align:center}
+  .kpis{gap:14px!important}
+  #bellBanner{top:auto!important;bottom:28px!important;right:28px!important}
+}
 @media (prefers-reduced-motion:reduce){.ev-waves svg,.ev-reel svg,.ev-reel circle.d{animation:none!important}}
+/* keep the app's own vertical centring now that the reel is the first child */
+.home>.ev-reel+*{margin-top:auto!important}
