@@ -1,0 +1,73 @@
+/* HIPCO app – motion & polish layer (additive; safe to remove) */
+@keyframes evSheen{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(220%) skewX(-18deg)}}
+@keyframes evDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes evFloat{0%{transform:translate3d(0,0,0) rotate(var(--r0));opacity:0}12%{opacity:.5}88%{opacity:.5}100%{transform:translate3d(var(--dx),-120px,0) rotate(var(--r1));opacity:0}}
+@keyframes evUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes evTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes evShimmer{0%{background-position:-120% 0}100%{background-position:220% 0}}
+@keyframes evRipple{to{transform:scale(2.6);opacity:0}}
+@keyframes evBeat{0%,100%{box-shadow:0 0 0 0 rgba(91,140,255,.0)}50%{box-shadow:0 0 0 6px rgba(91,140,255,.18)}}
+
+/* header: slow moving light + floating paper sheets */
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;z-index:0;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);animation:evSheen 7s ease-in-out infinite}
+.hero-inner{position:relative;z-index:1}
+.ev-sheets{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ev-sheets i{position:absolute;bottom:-10px;width:18px;height:24px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
+  --r0:-12deg;--r1:18deg;--dx:24px;animation:evFloat 11s linear infinite}
+.ev-sheets i:nth-child(1){left:8%;animation-delay:0s}
+.ev-sheets i:nth-child(2){left:27%;animation-delay:3.2s;width:14px;height:19px;--dx:-30px;--r1:-22deg}
+.ev-sheets i:nth-child(3){left:49%;animation-delay:6.4s}
+.ev-sheets i:nth-child(4){left:68%;animation-delay:1.6s;width:22px;height:29px;--dx:-18px}
+.ev-sheets i:nth-child(5){left:87%;animation-delay:8s;width:12px;height:16px;--dx:26px}
+.kpi{transition:transform .25s ease,background-color .25s ease}
+.kpi:active{transform:scale(.98)}
+.kpi .v.ev-bump{animation:evBeat 1s ease-out 1}
+
+/* home screen */
+.home-card{position:relative;overflow:hidden;opacity:0;animation:evUp .55s cubic-bezier(.2,.8,.2,1) forwards;transition:transform .2s ease,box-shadow .2s ease}
+.home-card:nth-child(1){animation-delay:.10s}.home-card:nth-child(2){animation-delay:.20s}
+.home-card:nth-child(3){animation-delay:.30s}.home-card:nth-child(4){animation-delay:.40s}
+.home-card .ic{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.home-card:hover .ic,.home-card:active .ic{transform:rotate(-6deg) scale(1.08)}
+.home-card::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(27,58,122,.07),transparent);transform:translateX(-120%) skewX(-18deg);animation:evSheen 9s ease-in-out infinite}
+.home-card:nth-child(2)::after{animation-delay:1.2s}.home-card:nth-child(3)::after{animation-delay:2.4s}.home-card:nth-child(4)::after{animation-delay:3.6s}
+.ev-ripple{position:absolute;border-radius:50%;width:90px;height:90px;margin:-45px 0 0 -45px;background:rgba(27,58,122,.16);pointer-events:none;transform:scale(0);animation:evRipple .6s ease-out forwards}
+.ev-homesheets{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.ev-homesheets i{position:absolute;bottom:-20px;width:20px;height:27px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);
+  --r0:-14deg;--r1:20deg;--dx:30px;animation:evFloat 16s linear infinite}
+.ev-homesheets i:nth-child(1){left:6%}.ev-homesheets i:nth-child(2){left:22%;animation-delay:4s;--dx:-34px}
+.ev-homesheets i:nth-child(3){left:41%;animation-delay:8s;width:15px;height:20px}.ev-homesheets i:nth-child(4){left:63%;animation-delay:2s;--dx:-22px}
+.ev-homesheets i:nth-child(5){left:80%;animation-delay:11s}.ev-homesheets i:nth-child(6){left:92%;animation-delay:6s;width:13px;height:17px}
+.home>*{position:relative;z-index:1}.home>.ev-homesheets{position:absolute;z-index:0}
+
+/* list cards */
+.card.ev-in{animation:evUp .5s cubic-bezier(.2,.8,.2,1) both}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.age-badge.a0,.age-badge.a1,.age-badge.a2{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:evShimmer 3.2s ease-in-out infinite}
+
+/* footer ticker */
+footer .ev-ticker{position:relative;overflow:hidden;margin:0 auto 12px;max-width:720px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+footer .ev-track{display:flex;width:max-content;animation:evTick var(--ev-dur,60s) linear infinite;padding:9px 0}
+footer .ev-ticker:hover .ev-track{animation-play-state:paused}
+footer .ev-item{display:inline-flex;align-items:center;gap:8px;padding:0 18px;font-size:11.5px;letter-spacing:.3px;color:var(--ink-2);white-space:nowrap}
+footer .ev-item b{color:var(--navy-ink);font-weight:700}
+footer .ev-item em{font-style:normal;font-family:var(--f-data);color:var(--navy)}
+footer .ev-item::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--live,#2ECC71)}
+
+/* back to top */
+.ev-top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--navy);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(11,26,63,.35);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s}
+.ev-top.on{opacity:1;pointer-events:auto;transform:none}
+/* result summary under search */
+.ev-sum{max-width:720px;margin:0 auto;padding:0 2px;font-size:11.5px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+.ev-sum b{color:var(--navy-ink);font-family:var(--f-data)}
+.ev-sum[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .hero::after,.ev-sheets i,.ev-homesheets i,.home-card,.home-card::after,.card.ev-in,.age-badge,footer .ev-track,.kpi .v.ev-bump{animation:none!important}
+  .home-card{opacity:1}
+}
