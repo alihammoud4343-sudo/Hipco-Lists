@@ -1015,10 +1015,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
       <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>
       <span><div class="tt">New Inquiry</div><div class="ar" dir="rtl">طلب أسعار</div><div class="ds">Each salesman fills this for every new client inquiry</div></span>
     </button>
-    <button type="button" class="home-card" onclick="__go('rem')">
-      <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
-      <span><div class="tt">Reminders</div><div class="ar" dir="rtl">تذكيرات</div><div class="ds">Your own client reminders &mdash; get told when a matching list arrives</div><div id="remBadge"></div></span>
-    </button>
   </div>
 </div>
 
@@ -1074,31 +1070,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
   <div class="inq-list-h"><h3>Inquiries</h3><div style="display:flex;gap:6px"><select id="iqFilter" aria-label="Filter by salesman"></select><select id="iqFilterSt" aria-label="Filter by status"></select></div></div>
   <div id="iqTotal" class="inq-total" hidden></div>
   <div id="iqList"></div>
-</section>
-<section class="inq" id="remView" hidden>
-  <div id="rmWho"></div>
-  <button type="button" class="rem-new" id="rmNew" onclick="__remNew()">+ New reminder &middot; تذكير جديد</button>
-  <form class="inq-form" id="remForm" autocomplete="off" novalidate style="display:none">
-    <div class="inq-title" dir="rtl">تذكير جديد</div>
-    <div class="inq-sub">New reminder &middot; one per client</div>
-    <div class="inq-grid">
-      <div class="inq-field full"><label for="rmSm"><span>Salesman</span><span class="ar">اسم مندوب المبيعات</span></label>
-        <select id="rmSm"><option value="">Choose&hellip;</option><option>Ahmad</option><option>Nadine</option><option>Ouseili</option><option>Wissam</option><option>Ali</option><option>Bob</option><option>Mohamad</option><option>Soha</option></select></div>
-      <div class="inq-field full" style="position:relative"><label for="rmClient"><span>Client</span><span class="ar">العميل</span></label><input id="rmClient" type="text" autocomplete="off" placeholder="Choose salesman first" style="padding-right:38px"><button type="button" class="iq-arrow" id="rmArrow" aria-label="Show clients"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="iq-sug" id="rmSug" hidden></div></div>
-      <div class="inq-field full"><label for="rmQual"><span>Quality he wants (optional)</span><span class="ar">النوعية المطلوبة</span></label><select id="rmQual"></select></div>
-      <div class="inq-field full"><label><span>GSM range (optional)</span><span class="ar">الجراماج</span></label>
-        <div class="rem-two"><input id="rmG1" type="text" inputmode="numeric" placeholder="From e.g. 200" oninput="this.value=this.value.replace(/\D/g,'')"><input id="rmG2" type="text" inputmode="numeric" placeholder="To e.g. 300" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
-      <div class="inq-field full"><label for="rmNote"><span>Note</span><span class="ar">ملاحظة</span></label><textarea id="rmNote" placeholder="e.g. Not interested in this list, wants 200-300 GSM next time"></textarea></div>
-      <div class="inq-field full"><label for="rmDue"><span>Remind me on (optional)</span><span class="ar">تذكير بتاريخ</span></label><input id="rmDue" type="date"></div>
-    </div>
-    <button type="submit" class="inq-send" id="rmSend">Save reminder &middot; حفظ التذكير</button>
-    <div class="inq-err" id="rmErr" role="alert"></div>
-  </form>
-  <div class="inq-list-h" id="rmHead"><h3>Reminders</h3><div style="display:flex;gap:6px"><select id="rmFilter" aria-label="Filter by salesman"></select><select id="rmFilterSt" aria-label="Filter by status" style="display:none"></select></div></div>
-  <input class="rem-q" id="rmQ" type="search" placeholder="Search client or note" autocomplete="off" aria-label="Search reminders">
-  <div class="rem-chips" id="rmChips"></div>
-  <div class="rem-seg" id="rmSeg"></div>
-  <div id="rmList"></div>
 </section>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
@@ -3224,22 +3195,20 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
 
   // ---------- Home screen + price inquiries (db collection "inquiries") ----------
   var inqDocs = [], inqFilter = '', inqFilterSt = '', inqBusy = false;
-  var homeEl = document.getElementById('homeScreen'), inqEl = document.getElementById('inqView'), remEl = document.getElementById('remView');
+  var homeEl = document.getElementById('homeScreen'), inqEl = document.getElementById('inqView');
   function setHidden(sel, h){ var e = document.querySelector(sel); if(e) e.style.display = h ? 'none' : ''; }
   window.__go = function(m){ if(window.__inqEditCancel && m!=='inq'){ try{ window.__inqEditCancel(true); }catch(e){} }
     homeEl.hidden = (m !== 'home'); try{ document.documentElement.style.background = document.body.style.background = (m === 'home') ? '#0B1A3F' : ''; }catch(e){}
     inqEl.hidden = (m !== 'inq');
-    remEl.hidden = (m !== 'rem');
     if(m === 'cm'){ CM.q = ''; CM.sm = ''; CM.co = ''; CM.g = ''; CM.ty = ''; CM.ql = ''; CM.stale = false; CM.tab = 'clients'; CM.pst = ''; CM.ord = 'grade'; }
     if(m === 'cm') view = 'clients'; else if(m === 'stock' && view === 'clients') view = 'offers';
     var stock = (m === 'stock' || m === 'cm');
-    setHidden('#toolbar', !stock); setHidden('#rangeLine', !stock); setHidden('#list', !stock); setHidden('footer', !stock); setHidden('#statsRow', m === 'inq' || m === 'rem' || m === 'cm');
+    setHidden('#toolbar', !stock); setHidden('#rangeLine', !stock); setHidden('#list', !stock); setHidden('footer', !stock); setHidden('#statsRow', m === 'inq' || m === 'cm');
     var h1 = document.querySelector('.hero-title h1'), har = document.querySelector('.hero-title .ar');
-    if(h1) h1.textContent = (m === 'cm') ? 'Client Master' : (m === 'inq') ? 'New Inquiry' : (m === 'rem') ? 'Reminders' : 'Hipco Stocklot Offshore';
-    if(har) har.textContent = (m === 'cm') ? 'قائمة العملاء' : (m === 'inq') ? 'طلب أسعار' : (m === 'rem') ? 'تذكيرات' : 'متوفر في الخارج';
+    if(h1) h1.textContent = (m === 'cm') ? 'Client Master' : (m === 'inq') ? 'New Inquiry' : 'Hipco Stocklot Offshore';
+    if(har) har.textContent = (m === 'cm') ? 'قائمة العملاء' : (m === 'inq') ? 'طلب أسعار' : 'متوفر في الخارج';
     window.scrollTo(0, 0);
     if(m === 'inq'){ inqFormReset(false); renderInq(); }
-    if(m === 'rem'){ remTeam = true; remFilter = ''; remQ = ''; var rq = document.getElementById('rmQ'); if(rq) rq.value = ''; renderRem(); }   // always opens on ALL salesmen
     if(stock) render();
   };
   function pad3(n){ return ('000' + n).slice(-3); }
@@ -3813,7 +3782,7 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
   }
   function cmFind(k){ return cmAll().filter(function(c){ return c._k === k; })[0]; }
 
-  // ----- history on the card: lists sent, follow-ups, inquiries, reminders -----
+  // ----- history on the card: lists sent, follow-ups, inquiries -----
   function normN(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ''); }
   function cmHist(c){
     var key = clientKey({ company: c.c }), nm = normN(c.c), rows = [], matched = 0, sentN = 0;
@@ -3830,8 +3799,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
     if(matched) h += '<div class="cm-hh">Stocklot lists</div><div class="cm-hs">Matched to ' + matched + ' &middot; sent ' + sentN + '</div>' + rows.slice(0, 8).map(function(r){ return r.h; }).join('');
     var iq = (inqDocs || []).filter(function(x){ return normN(x.client) === nm; });
     if(iq.length) h += '<div class="cm-hh">Inquiries</div>' + iq.slice(0, 6).map(function(x){ return '<div class="cm-hr"><b>INQ-' + pad3(x.no || 0) + '</b> &middot; ' + escapeHtml(x.product || '') + (x.qty ? ' &middot; ' + escapeHtml(x.qty) : '') + ' &middot; ' + escapeHtml(x.status || '') + '</div>'; }).join('');
-    var rm = (remDocs || []).filter(function(x){ return normN(x.client) === nm; });
-    if(rm.length) h += '<div class="cm-hh">Reminders</div>' + rm.slice(0, 6).map(function(x){ return '<div class="cm-hr">' + escapeHtml(x.due || '') + ' &middot; ' + escapeHtml(x.note || x.quality || '') + ' &middot; ' + escapeHtml(x.status || '') + '</div>'; }).join('');
     var log = ((CML[c._k] || {}).log || []).slice().reverse();
     h += '<div class="cm-hh">Contact log</div>' + (log.length ? log.slice(0, 8).map(function(l){ return '<div class="cm-hr"><b>' + escapeHtml(cmDate(l.t)) + '</b>' + (l.txt ? ' &mdash; ' + escapeHtml(l.txt) : '') + '</div>'; }).join('') : '<div class="cm-hs">No contact logged yet.</div>');
     return h;
@@ -4049,44 +4016,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
   })();
 
 
-  // same client picker for the Reminders form (clients of the chosen salesman, from the client master)
-  var sugForceR = false;
-  function refreshSugR(){
-    var box = document.getElementById('rmSug'), inp = document.getElementById('rmClient'), sm = document.getElementById('rmSm').value;
-    if(!box || (document.activeElement !== inp && !sugForceR)){ if(box) box.hidden = true; return; }
-    var q = normTxt(inp.value.trim());
-    if(!sugForceR && q.length < 1){ box.hidden = true; return; }
-    if(!sm){ box.innerHTML = '<div class="note">Choose the salesman first · اختر المندوب أولاً</div>'; box.hidden = false; return; }
-    if(PROTECTED_SM.indexOf(sm) !== -1 && !SEC.priv){
-      box.innerHTML = '<button type="button" id="rmUnlock">&#128274; Unlock with the team password to see ' + escapeHtml(sm) + '&rsquo;s clients</button>'; box.hidden = false; return;
-    }
-    if(PROTECTED_SM.indexOf(sm) !== -1 && !CL.locked){ box.innerHTML = '<div class="note">Loading clients…</div>'; box.hidden = false; return; }
-    var all = clientsFor(sm).slice().sort(function(x, y){ return x.c.localeCompare(y.c); });
-    var list = (q ? all.filter(function(c){ return matchClient(c.c, q); }) : all).slice(0, 80);
-    if(!list.length){ box.innerHTML = '<div class="note">No match in ' + escapeHtml(sm) + '&rsquo;s clients — you can still type a new client.</div>'; box.hidden = false; return; }
-    box.innerHTML = list.map(function(c, i){ return '<button type="button" data-i="' + i + '">' + escapeHtml(c.c) + '</button>'; }).join('');
-    box._list = list; box.hidden = false;
-  }
-  (function(){
-    var inp = document.getElementById('rmClient'), box = document.getElementById('rmSug'), smEl = document.getElementById('rmSm');
-    inp.addEventListener('input', function(){ sugForceR = false; refreshSugR(); });
-    document.getElementById('rmArrow').addEventListener('click', function(){ if(!box.hidden && sugForceR){ box.hidden = true; sugForceR = false; return; } sugForceR = true; refreshSugR(); });
-    inp.addEventListener('blur', function(){ setTimeout(function(){ if(document.activeElement !== inp){ box.hidden = true; sugForceR = false; } }, 180); });
-    smEl.addEventListener('change', function(){
-      inp.placeholder = smEl.value ? 'Choose from the list or type' : 'Choose salesman first'; sugForceR = false;
-      if(PROTECTED_SM.indexOf(smEl.value) !== -1) loadLockedClients();
-      box.hidden = true;
-    });
-    box.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
-    box.addEventListener('click', function(ev){
-      var b = ev.target.closest('button'); if(!b) return;
-      if(b.id === 'rmUnlock'){ window.__openUnlock('Enter the team password to see ' + smEl.value + '’s clients.', function(){ sugForceR = true; loadLockedClients().then(refreshSugR); }); return; }
-      var c = box._list && box._list[+b.getAttribute('data-i')]; if(!c) return;
-      inp.value = c.c; box.hidden = true; sugForceR = false;
-    });
-  })();
-
-
   // ---------- Quality picker (all qualities, still free to type) ----------
   var QUALS = [   // ordered from the most important / most traded down to the rarest
     ['FBB','Folding Box Board','كرتون أبيض مطوي'], ['SBS','Solid Bleached Sulphate','كرتون أبيض مصنفر'],
@@ -4240,11 +4169,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
         if(!inqEl.hidden){ renderInq(); var n = document.getElementById('iqNo'); if(n && !document.getElementById('iqClient').value) n.value = 'INQ-' + pad3(nextShownNo()); }
       }, function(){ /* inquiries unavailable in this view */ });
 
-      db.collection('reminders').onSnapshot(function(snap){
-        remDocs = snap.docs.map(function(doc){ var x = Object.assign({}, doc.data() || {}); x._id = doc.id; return x; });
-        remRefresh();
-      }, function(){ /* reminders unavailable in this view */ });
-
       ['cmedits', 'cmlog', 'prospects'].forEach(function(col){
         db.collection(col).onSnapshot(function(snap){
           var m = {}; snap.docs.forEach(function(doc){ m[doc.id] = Object.assign({}, doc.data() || {}); });
@@ -4278,7 +4202,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
         render();
         prepOpenHashes();
         applySecrets();
-        try{ remRefresh(); }catch(e){}
       }, function(err){
         listEl.innerHTML = '<div class="empty">Couldn\'t load live data (' + escapeHtml(err && err.code) + ').</div>';
       });
@@ -4300,147 +4223,6 @@ if(window.navigator.standalone&&v<20){var st=document.createElement('style');st.
       listEl.innerHTML = '<div class="empty">Live data isn\'t available in this view.</div>';
     }
   }
-
-  // ---------- Reminders (db collection "reminders"): each salesman keeps his own client reminders ----------
-  var remDocs = [], remQ = '', remSnz = '', remFilter = '', remFilterSt = 'open', remBusy = false, remArm = {};
-  var REM_SMS = ['Ahmad','Nadine','Ouseili','Wissam','Ali','Bob','Mohamad','Soha'];
-  function remNums(s){ return (String(s || '').match(/\d+/g) || []).map(Number).filter(function(n){ return n >= 20 && n <= 1000; }); }
-  function remMatches(r){
-    // lists added AFTER the reminder was made, still available, matching quality and overlapping GSM
-    if(!r.quality && !r.gsmFrom && !r.gsmTo) return [];
-    var lo = parseInt(r.gsmFrom, 10) || 0, hi = parseInt(r.gsmTo, 10) || 0;
-    if(lo && !hi) hi = lo; if(hi && !lo) lo = hi; if(lo > hi){ var t = lo; lo = hi; hi = t; }
-    return (typeof allDocs !== 'undefined' ? allDocs : []).filter(function(d){
-      if(d.status === 'sold') return false;
-      if(String(d.dateAdded || '') < String(r.date || '')) return false;
-      if(String(d.dateAdded || '') === String(r.date || '') && (d.createdAt || 0) && r.createdAt && (d.createdAt < r.createdAt)) return false;
-      if(r.quality && d.quality_group !== r.quality) return false;
-      if(lo){ var ns = remNums(d.gsm); if(ns.length){ var a = Math.min.apply(null, ns), b = Math.max.apply(null, ns); if(b < lo || a > hi) return false; } }
-      return true;
-    });
-  }
-  function remQualities(){
-    var seen = {}; (typeof allDocs !== 'undefined' ? allDocs : []).forEach(function(d){ if(d.quality_group) seen[d.quality_group] = 1; });
-    return Object.keys(seen).sort();
-  }
-  function remFillForm(){
-    var q = document.getElementById('rmQual'), cur = q.value;
-    q.innerHTML = '<option value="">Any / not decided</option>' + remQualities().map(function(x){ return '<option' + (cur === x ? ' selected' : '') + '>' + escapeHtml(x) + '</option>'; }).join('');
-  }
-  function remRefresh(){
-    var open = remDocs.filter(function(r){ return r.status !== 'done'; });
-    var hit = open.filter(function(r){ return remMatches(r).length; }).length;
-    var b = document.getElementById('remBadge');
-    if(b) b.innerHTML = hit ? '<span class="bdg">🔔 ' + hit + ' reminder' + (hit > 1 ? 's' : '') + ' match a new list</span>' : '';
-    if(remEl && !remEl.hidden) renderRem();
-  }
-  var remMe = ''; try{ remMe = localStorage.getItem('hipco_rem_me') || ''; }catch(e){}
-  var remTeam = false;
-  window.__remWho = function(n){ remMe = n; remTeam = false; remFilter = n; try{ localStorage.setItem('hipco_rem_me', n); }catch(e){} document.getElementById('rmSm').value = n; renderRem(); };
-  window.__remChange = function(){ remMe = ''; try{ localStorage.removeItem('hipco_rem_me'); }catch(e){} renderRem(); };
-  window.__remTeam = function(v){ remTeam = v; remFilter = v ? '' : remMe; renderRem(); };
-  var remFormOpen = false;
-  window.__remNew = function(){ remFormOpen = !remFormOpen; renderRem(); if(remFormOpen){ try{ document.getElementById('remForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){} } };
-  window.__remWho2 = function(n){ remFilter = n; renderRem(); };
-  window.__remSnzOpen = function(id){ remSnz = (remSnz === id ? '' : id); renderRem(); };
-  window.__remSnooze = async function(id, days){ if(!dbRef) return; var d = new Date(); d.setDate(d.getDate() + days); try{ await dbRef.doc('reminders/' + id).update({ due: ymd(d) }); remSnz = ''; showToast('Moved to ' + fmtInqDate(ymd(d))); }catch(e){ showToast('Could not save (no permission)'); } };
-  document.getElementById('rmQ').addEventListener('input', function(){ remQ = this.value; renderRem(); });
-  window.__remSt = function(v){ remFilterSt = v; renderRem(); };
-  function renderRem(){
-    var who = document.getElementById('rmWho'), pick = false; remTeam = true;   // everyone sees every reminder: no name to pick
-    ['rmHead','rmList','rmSeg','rmNew'].forEach(function(k){ document.getElementById(k).style.display = pick ? 'none' : ''; });
-    document.getElementById('remForm').style.display = (pick || !remFormOpen) ? 'none' : '';
-    document.getElementById('rmHead').style.display = 'none';
-    var nb = document.getElementById('rmNew'); nb.classList.toggle('open', remFormOpen); nb.innerHTML = remFormOpen ? '&times; Close &middot; إغلاق' : '+ New reminder &middot; تذكير جديد';
-    if(pick){
-      who.innerHTML = '<div class="inq-form" style="text-align:center"><div class="inq-title" style="font-family:var(--f-display)">Who are you?</div><div class="inq-sub">Pick your name once &mdash; you will see only your own reminders</div><div class="inq-types" style="justify-content:center">' +
-        REM_SMS.map(function(n){ return '<button type="button" class="home-card" style="padding:12px 18px;border-radius:999px;box-shadow:none;border:1px solid var(--line)" onclick="__remWho(\'' + n + '\')"><span class="tt" style="font-size:16px">' + n + '</span></button>'; }).join('') + '</div></div>';
-      return;
-    }
-    var mine = remDocs.filter(function(r){ return r.salesman === remMe && r.status !== 'done'; }), hits = mine.filter(function(r){ return remMatches(r).length; }).length;
-    var scope = remTeam ? remDocs : remDocs.filter(function(r){ return r.salesman === remMe; }), tdy = todayKey();
-    var openS = scope.filter(function(r){ return r.status !== 'done'; });
-    var nDue = openS.filter(function(r){ return r.due && r.due <= tdy; }).length, nHit = openS.filter(function(r){ return remMatches(r).length; }).length, nDone = scope.length - openS.length;
-    who.innerHTML = '<div class="rem-hd"><div class="nm">All reminders</div></div>' +
-      '<div class="rem-tiles"><div class="rem-tile"><b>' + openS.length + '</b><span>Open</span></div><div class="rem-tile' + (nDue ? ' red' : '') + '"><b>' + nDue + '</b><span>Due</span></div><div class="rem-tile' + (nHit ? ' green' : '') + '"><b>' + nHit + '</b><span>List match</span></div><div class="rem-tile"><b>' + nDone + '</b><span>Done</span></div></div>';
-    document.getElementById('rmSeg').innerHTML = [['open','Open'],['done','Done'],['','All']].map(function(o){ return '<button type="button" class="' + (remFilterSt === o[0] ? 'on' : '') + '" onclick="__remSt(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('');
-    if(!remTeam){ remFilter = remMe; }
-    var sm = document.getElementById('rmSm'); if(!sm.value && remMe) sm.value = remMe; document.getElementById('rmClient').placeholder = sm.value ? 'Choose from the list or type' : 'Choose salesman first';
-    remFillForm();
-    var sel = document.getElementById('rmFilter'); sel.style.display = remTeam ? '' : 'none';
-    sel.innerHTML = '<option value="">All salesmen</option>' + REM_SMS.map(function(x){ return '<option' + (remFilter === x ? ' selected' : '') + '>' + x + '</option>'; }).join('');
-    var s2 = document.getElementById('rmFilterSt');
-    s2.innerHTML = [['open','Open'],['done','Done'],['','All']].map(function(o){ return '<option value="' + o[0] + '"' + (remFilterSt === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
-    var qq = remQ.trim().toLowerCase();
-    var base = remDocs.filter(function(r){ return (!remFilterSt || (r.status === 'done' ? 'done' : 'open') === remFilterSt) && (!qq || ((r.client || '') + ' ' + (r.note || '') + ' ' + (r.quality || '')).toLowerCase().indexOf(qq) !== -1); });
-    var cn = {}; base.forEach(function(r){ var k = r.salesman || 'Other'; cn[k] = (cn[k] || 0) + 1; });
-    var names = Object.keys(cn).sort(function(a, b){ return salesmanRank(a) - salesmanRank(b); });
-    if(remFilter && !cn[remFilter]) names.push(remFilter);
-    document.getElementById('rmChips').innerHTML = '<button type="button" class="' + (!remFilter ? 'on' : '') + '" onclick="__remWho2(\'\')">All salesmen<b>' + base.length + '</b></button>' + names.map(function(n){ return '<button type="button" class="' + (remFilter === n ? 'on' : '') + '" onclick="__remWho2(\'' + jsStr(n) + '\')">' + escapeHtml(n) + '<b>' + (cn[n] || 0) + '</b></button>'; }).join('');
-    var list = base.filter(function(r){ return !remFilter || r.salesman === remFilter; });
-    var el = document.getElementById('rmList');
-    if(!list.length){ el.innerHTML = '<div class="empty">No reminders here yet.</div>'; return; }
-    var today = todayKey(), html = '';
-    function card(r){
-      var id = jsStr(r._id), done = r.status === 'done', ms = done ? [] : remMatches(r), dueNow = !done && r.due && r.due <= today;
-      var chips = [r.quality, (r.gsmFrom || r.gsmTo) ? ((r.gsmFrom || r.gsmTo) + (r.gsmTo && r.gsmTo !== r.gsmFrom && r.gsmFrom ? '\u2013' + r.gsmTo : '') + ' GSM') : ''].filter(Boolean);
-      return '<div class="rem-card' + (done ? ' done' : (dueNow ? ' due' : (ms.length ? ' hit' : ''))) + '"><div class="top"><div><div class="who">' + escapeHtml(r.salesman || 'Other') + '</div><div class="cl">' + escapeHtml(r.client || '') + '</div></div>' +
-        (done ? '<span class="st">Done</span>' : (dueNow ? '<span class="st due">Due ' + escapeHtml(fmtInqDate(r.due)) + '</span>' : (r.due ? '<span class="st">' + escapeHtml(fmtInqDate(r.due)) + '</span>' : ''))) + '</div>' +
-        (chips.length ? '<div class="chips">' + chips.map(function(c){ return '<span>' + escapeHtml(c) + '</span>'; }).join('') + '</div>' : '') +
-        (r.note ? '<div class="nt">' + escapeHtml(r.note) + '</div>' : '') +
-        (ms.length ? '<div class="rem-match">\uD83D\uDD14 New list matches' + ms.slice(0, 4).map(function(d){ return '<div>' + escapeHtml((d.reference || '').split('-')[0] || d.reference || '') + ' \u00b7 ' + escapeHtml(d.quality_group || '') + ' \u00b7 ' + escapeHtml(d.gsm || '') + ' \u00b7 ' + escapeHtml(d.qty_mt || '') + '</div>'; }).join('') + '</div>' : '') +
-        '<div class="foot"><div class="meta">Added ' + escapeHtml(fmtStamp(r.createdAt, r.date)) + '</div><div class="acts"><button type="button" class="' + (done ? '' : 'pri') + '" onclick="__remDone(\'' + id + '\',' + (done ? 'false' : 'true') + ')">' + (done ? 'Reopen' : '\u2713 Done') + '</button>' +
-        (done ? '' : '<button type="button" onclick="__remSnzOpen(\'' + id + '\')">Snooze</button>') + '<button type="button" onclick="__remDel(this,\'' + id + '\')">Delete</button></div></div>' +
-        (remSnz === r._id ? '<div class="rem-snz">Remind me again in <button type="button" onclick="__remSnooze(\'' + id + '\',1)">1 day</button><button type="button" onclick="__remSnooze(\'' + id + '\',3)">3 days</button><button type="button" onclick="__remSnooze(\'' + id + '\',7)">1 week</button></div>' : '') + '</div>';
-    }
-    function byDue(a, b){ return (a.due || '9999').localeCompare(b.due || '9999') || (remMatches(b).length ? 1 : 0) - (remMatches(a).length ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0); }
-    function grp(t, cls, rs){ return rs.length ? '<div class="rem-grp ' + cls + '"><i></i>' + t + '<em>' + rs.length + '</em></div>' + rs.map(card).join('') : ''; }
-    {
-      var op = list.filter(function(r){ return r.status !== 'done'; }), dn = list.filter(function(r){ return r.status === 'done'; });
-      html += grp('Overdue', 'red', op.filter(function(r){ return r.due && r.due < today; }).sort(byDue));
-      html += grp('Today', 'amber', op.filter(function(r){ return r.due === today; }).sort(byDue));
-      html += grp('Upcoming', '', op.filter(function(r){ return r.due && r.due > today; }).sort(byDue));
-      html += grp('No date', '', op.filter(function(r){ return !r.due; }).sort(byDue));
-      html += grp('Done', '', dn.sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); }));
-    }
-    el.innerHTML = html;
-  }
-  window.__remDone = async function(id, v){
-    if(!dbRef) return;
-    try{ await dbRef.doc('reminders/' + id).update({ status: v ? 'done' : 'open', doneAt: Date.now() }); showToast(v ? 'Marked done' : 'Reopened'); }
-    catch(e){ showToast('Could not save (no permission)'); }
-  };
-  window.__remDel = async function(btn, id){
-    if(!remArm[id]){
-      remArm[id] = setTimeout(function(){ delete remArm[id]; if(btn && btn.isConnected){ btn.classList.remove('sure'); btn.textContent = 'Delete'; } }, 4000);
-      btn.classList.add('sure'); btn.textContent = 'Tap again to delete'; return;
-    }
-    clearTimeout(remArm[id]); delete remArm[id];
-    if(!dbRef) return;
-    try{ await dbRef.doc('reminders/' + id).delete(); showToast('Reminder deleted'); }
-    catch(e){ showToast('Could not delete (no permission)'); }
-  };
-  document.getElementById('remForm').addEventListener('submit', async function(ev){
-    ev.preventDefault();
-    if(remBusy || !dbRef) return;
-    var g = function(k){ return document.getElementById(k).value.trim(); }, err = document.getElementById('rmErr'), btn = document.getElementById('rmSend');
-    err.textContent = '';
-    if(!g('rmSm')){ err.textContent = 'Choose the salesman.'; return; }
-    if(!g('rmClient')){ err.textContent = 'Write the client name.'; return; }
-    if(!g('rmNote') && !g('rmQual') && !g('rmG1') && !g('rmG2')){ err.textContent = 'Add a note, a quality or a GSM range.'; return; }
-    remBusy = true; btn.disabled = true;
-    var id = 'rem' + Date.now().toString(36);
-    try{
-      await dbRef.doc('reminders/' + id).set({ salesman: g('rmSm'), client: g('rmClient'), quality: g('rmQual'), gsmFrom: g('rmG1'), gsmTo: g('rmG2'), note: g('rmNote').slice(0, 500), due: g('rmDue'), date: todayKey(), createdAt: Date.now(), status: 'open' });
-      showToast('Reminder saved'); remFormOpen = false;
-      ['rmClient','rmNote','rmG1','rmG2','rmDue'].forEach(function(k){ document.getElementById(k).value = ''; });
-      document.getElementById('rmQual').value = '';
-      remFilter = g('rmSm') ? remFilter : remFilter;
-    }catch(e){ err.textContent = 'Could not save. Please try again.'; }
-    remBusy = false; btn.disabled = false;
-  });
-  document.getElementById('rmFilter').addEventListener('change', function(){ remFilter = this.value; renderRem(); });
-  document.getElementById('rmFilterSt').addEventListener('change', function(){ remFilterSt = this.value; renderRem(); });
 
   // ---------- Back step: one step back (phone back button / swipe too), never straight to the start ----------
   var navCur = 'home', _goBase = window.__go;
@@ -4498,6 +4280,6 @@ document.addEventListener('click', function(ev){
   location.href = 'whatsapp://send?' + (m[1] ? 'phone=' + m[1] : '') + (m[2] ? (m[1] ? '&' : '') + 'text=' + m[2] : '');
 });
 </script>
-<script src="evolve.js?v=2"></script><script src="notify.js?v=5"></script><script src="bell.js?v=6"></script>
+<script src="evolve.js?v=2"></script><script src="notify.js?v=5"></script><script src="bell.js?v=7"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
 </body></html>

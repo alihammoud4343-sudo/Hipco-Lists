@@ -1,5 +1,5 @@
 // Sends a push alert to EVERY phone with the app for everything that happens in the shared database:
-// new inquiry, inquiry status change, new reminder, WhatsApp sends, client answers, list sold/on hold.
+// new inquiry, inquiry status change, WhatsApp sends, client answers, list sold/on hold.
 // Runs every few minutes in GitHub Actions. First run only remembers what exists (no flood).
 import fs from 'node:fs'; import { createHash } from 'node:crypto';
 const APP_ID = '9722a093-2b4b-4002-a1d8-bc4910456d78', KEY = process.env.ONESIGNAL_API_KEY, SITE = 'https://alihammoud4343-sudo.github.io/Hipco-Lists/';
@@ -7,7 +7,7 @@ const cfg = fs.readFileSync('config.js', 'utf8'); const U = /supabaseUrl: "([^"]
 const H = (x = {}) => ({ apikey: K, 'x-hipco': C, 'Content-Type': 'application/json', ...x });
 const note = (t, m) => console.log(`::notice title=${t}::${String(m).replace(/\n/g, ' ').slice(0, 600)}`);
 if (!KEY) { console.log('::error title=events::No ONESIGNAL_API_KEY secret'); process.exit(1); }
-const COLS = ['inquiries', 'reminders', 'sent', 'followup', 'stocklots'];
+const COLS = ['inquiries', 'sent', 'followup', 'stocklots'];
 const INQ = { open: 'Still pending', supplier: 'Sent to supplier', price: 'Price sent to client', neg: 'Negotiating', won: 'Order confirmed', lost: 'Lost', cancel: 'Cancelled / no stock' };
 const h8 = s => createHash('sha1').update(s).digest('hex').slice(0, 10), sig = d => createHash('md5').update(JSON.stringify(d)).digest('hex').slice(0, 8);
 const ref = id => { const m = /^sl-?(\d+)/i.exec(id || ''); return m ? 'SL' + m[1] : (id || '').slice(0, 12); };
@@ -30,17 +30,14 @@ const sentG = {}, ansG = {};
 const dayAgo = Date.now() - 24 * 3600 * 1000;
 for (const c of COLS) for (const [k, { id, d }] of Object.entries(cur[c])) {
   const o = old && old[c] && old[c][k], isNew = old ? !o : false, changed = o && o[0] !== sig(d);
-  if (!old) {   // baseline: only announce today's inquiries / reminders that nobody was told about
-    if ((c === 'inquiries' || c === 'reminders') && +d.createdAt >= dayAgo) { if (c === 'inquiries') ev.push({ title: 'New inquiry ' + (inqRank[id] ? 'INQ-' + String(inqRank[id]).padStart(3, '0') : ''), body: `${d.salesman || ''}: ${d.client || ''} · ${d.product || ''}${d.qty ? ' · ' + d.qty : ''}` }); else ev.push({ title: 'New reminder', body: `${d.salesman || ''}: ${d.client || ''}${d.note ? ' — ' + d.note : ''}` }); }
+  if (!old) {   // baseline: only announce today's inquiries that nobody was told about
+    if (c === 'inquiries' && +d.createdAt >= dayAgo) { if (c === 'inquiries') ev.push({ title: 'New inquiry ' + (inqRank[id] ? 'INQ-' + String(inqRank[id]).padStart(3, '0') : ''), body: `${d.salesman || ''}: ${d.client || ''} · ${d.product || ''}${d.qty ? ' · ' + d.qty : ''}` }); else ev.push({ title: 'New reminder', body: `${d.salesman || ''}: ${d.client || ''}${d.note ? ' — ' + d.note : ''}` }); }
     continue;
   }
   if (!isNew && !changed) continue;
   if (c === 'inquiries') {
     if (isNew) ev.push({ title: 'New inquiry ' + (inqRank[id] ? 'INQ-' + String(inqRank[id]).padStart(3, '0') : ''), body: `${d.salesman || ''}: ${d.client || ''} · ${d.product || ''}${d.qty ? ' · ' + d.qty : ''}${d.country ? ' · ' + d.country : ''}` });
     else if (o[1] !== (d.status || '')) ev.push({ title: 'Inquiry update', body: `${d.client || ''} (${d.salesman || ''}): ${INQ[d.status] || d.status || 'updated'}` });
-  } else if (c === 'reminders') {
-    if (isNew) ev.push({ title: 'New reminder', body: `${d.salesman || ''}: ${d.client || ''}${d.quality ? ' · ' + d.quality : ''}${d.note ? ' — ' + d.note : ''}` });
-    else if (o[1] !== (d.status || '') && d.status === 'done') ev.push({ title: 'Reminder done', body: `${d.salesman || ''}: ${d.client || ''}` });
   } else if (c === 'sent') {
     if (isNew) { const g = (d.salesman || '?') + '|' + ref(d.offer); sentG[g] = (sentG[g] || 0) + 1; }
   } else if (c === 'followup') {

@@ -1,17 +1,17 @@
 // Notification bell + per-section notifications.
 // Every alert is saved in the shared database (col 'alerts'). Each one belongs to a section:
-//   stock = lists / sends / client answers / sold-hold, inq = inquiries, rem = reminders.
+//   stock = lists / sends / client answers / sold-hold, inq = inquiries.
 // Inside a section the bell shows only that section's notifications; the home cards show unread counts.
 (function(){
   var CFG = window.HIPCO_CFG || {}; if(!CFG.supabaseUrl) return;
-  var SECS = { stock: 'Stocklot lists', inq: 'Inquiries', rem: 'Reminders' };
+  var SECS = { stock: 'Stocklot lists', inq: 'Inquiries' };
   var items = [], open = false, timer = null, cur = 'home', bannerT = null, lastBannerAt = {};
   function lsg(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lss(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   function seen(c){ return +lsg('hipco_seen_' + c) || 0; }
   function mark(c){ lss('hipco_seen_' + c, String(Date.now())); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function cat(t){ t = (t || '').toLowerCase(); if(/inquiry/.test(t)) return 'inq'; if(/reminder/.test(t)) return 'rem'; return 'stock'; }
+  function cat(t){ t = (t || '').toLowerCase(); if(/inquiry/.test(t)) return 'inq'; return 'stock'; }
   function ago(ms){
     var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); if(s < 60) return 'just now';
     var m = Math.round(s / 60); if(m < 60) return m + ' min ago';
@@ -28,13 +28,13 @@
   }
   function icon(t){
     t = (t || '').toLowerCase();
-    if(/deleted|removed/.test(t)) return '🗑️'; if(/inquiry/.test(t)) return '❓'; if(/reminder/.test(t)) return '⏰';
+    if(/deleted|removed/.test(t)) return '🗑️'; if(/inquiry/.test(t)) return '❓';
     if(/sent/.test(t)) return '📤'; if(/sold|hold|available/.test(t)) return '📦'; if(/new list|list sl/.test(t)) return '📄'; return '🔔';
   }
   // which section is on screen right now (read from the page, so Back/Home/popstate all work)
   function section(){
-    var h = document.querySelector('.home'), iq = document.getElementById('inqView'), rm = document.getElementById('remView');
-    if(h && !h.hidden) return 'home'; if(iq && !iq.hidden) return 'inq'; if(rm && !rm.hidden) return 'rem'; return 'stock';
+    var h = document.querySelector('.home'), iq = document.getElementById('inqView');
+    if(h && !h.hidden) return 'home'; if(iq && !iq.hidden) return 'inq'; return 'stock';
   }
   function unread(c){ return items.filter(function(x){ return x.cat === c && x.at > seen(c); }).length; }
   var btn = document.createElement('button');
@@ -49,9 +49,9 @@
   var homeBadges = {};
   function badges(){
     cur = section();
-    var n = cur === 'home' ? unread('stock') + unread('inq') + unread('rem') : unread(cur), b = document.getElementById('bellBadge');
+    var n = cur === 'home' ? unread('stock') + unread('inq') : unread(cur), b = document.getElementById('bellBadge');
     [b, document.getElementById('bellBadge2')].forEach(function(x){ if(x){ x.style.display = n ? 'block' : 'none'; x.textContent = n > 99 ? '99+' : n; } });
-    ['stock', 'inq', 'rem'].forEach(function(c){ var e = homeBadges[c]; if(!e) return; var k = unread(c); e.style.display = k ? 'inline-block' : 'none'; e.textContent = k + ' new'; });
+    ['stock', 'inq'].forEach(function(c){ var e = homeBadges[c]; if(!e) return; var k = unread(c); e.style.display = k ? 'inline-block' : 'none'; e.textContent = k + ' new'; });
   }
   function draw(){
     var el = document.getElementById('bellList'); if(!el) return;
@@ -96,15 +96,15 @@
       var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
       var r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/kv?select=id,data&col=eq.alerts&order=id.desc&limit=120', { headers: hdrs(), signal: c.signal }); clearTimeout(t);
       if(!r.ok) return; var rows = await r.json();
-      items = rows.map(function(x){ var d = x.data || {}; return { id: x.id, t: d.t || '', b: d.b || '', at: +d.at || +x.id || 0, cat: cat(d.t) }; }).filter(function(x){ return x.at; }).sort(function(a, b){ return b.at - a.at; });
+      items = rows.map(function(x){ var d = x.data || {}; return { id: x.id, t: d.t || '', b: d.b || '', at: +d.at || +x.id || 0, cat: cat(d.t) }; }).filter(function(x){ return x.at && !/reminder/i.test(x.t); }).sort(function(a, b){ return b.at - a.at; });
       badges(); if(open) draw();
       var s = section(); if(s !== 'home' && !open && !lastBannerAt[s]){ lastBannerAt[s] = 1; banner(s); }
     }catch(e){}
   }
   function show(){
-    open = true; panel.hidden = false; panel._seen = { stock: seen('stock'), inq: seen('inq'), rem: seen('rem') };
+    open = true; panel.hidden = false; panel._seen = { stock: seen('stock'), inq: seen('inq') };
     document.documentElement.style.overflow = 'hidden';
-    var s = section(); if(s === 'home'){ mark('stock'); mark('inq'); mark('rem'); } else mark(s);
+    var s = section(); if(s === 'home'){ mark('stock'); mark('inq'); } else mark(s);
     badges(); draw(); load(); timer = setInterval(function(){ load(); draw(); }, 20000);
   }
   function hide(){ open = false; panel.hidden = true; document.documentElement.style.overflow = ''; clearInterval(timer); badges(); }
@@ -115,7 +115,7 @@
     var hs = document.querySelector('.home');
     if(hs){ var b2 = btn.cloneNode(true); b2.id = 'bellBtn2'; b2.querySelector('#bellBadge').id = 'bellBadge2'; b2.style.cssText = 'position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:2'; hs.appendChild(b2); b2.addEventListener('click', show); }
     // unread counters on the three home cards
-    var map = { stock: "__go('stock')", inq: "__go('inq')", rem: "__go('rem')" };
+    var map = { stock: "__go('stock')", inq: "__go('inq')" };
     document.querySelectorAll('.home-card').forEach(function(card){
       Object.keys(map).forEach(function(c){
         if((card.getAttribute('onclick') || '').indexOf(map[c]) !== -1){
@@ -129,7 +129,7 @@
       if(e.target === panel || e.target.id === 'bellX'){ hide(); return; }
       var b = e.target.closest ? e.target.closest('[data-del]') : null; if(b) del(b.getAttribute('data-del'));
     });
-    try{ var mo = new MutationObserver(onSection); ['.home', '#inqView', '#remView'].forEach(function(q){ var n = document.querySelector(q); if(n) mo.observe(n, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); }); }catch(e){}
+    try{ var mo = new MutationObserver(onSection); ['.home', '#inqView'].forEach(function(q){ var n = document.querySelector(q); if(n) mo.observe(n, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); }); }catch(e){}
     setInterval(onSection, 700);
     load(); setInterval(function(){ if(!open) load(); }, 45000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
